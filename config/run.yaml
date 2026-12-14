@@ -6,7 +6,7 @@ dataset:
     CNV: "CNV"
     DRUSEN: "DRUSEN"
     DME: "DME"
-  max_samples_per_class: 3000
+  max_samples_per_class: 600
 
 preprocessing:
   # - corner_artifact_remover:

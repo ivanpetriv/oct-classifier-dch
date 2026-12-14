@@ -1,6 +1,7 @@
 model_output/
 models/
 run_data/
+dataset/
 
 .vscode/
 .venv/
@@ -10,3 +11,4 @@ rust-src/target/
 
 .env
 optuna_tuning.db
+dataset-setup.sh

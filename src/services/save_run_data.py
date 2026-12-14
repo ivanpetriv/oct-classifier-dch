@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -15,21 +15,27 @@ def save_run_data(
     config: OctConfig,
     targets: NDArray[np.uint8] | list[int] | None,
     preds: NDArray[np.uint8] | list[int] | None,
-) -> None:
-    """Saves the configuration and results into a single, timestamped JSON file."""
+) -> Path:
+    """
+    Saves the configuration and results into a timestamped JSON file.
+    Returns the filename where it is stored.
+    """
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     filepath = output_dir / f"run_{timestamp}.json"
 
     config_dict = json.loads(config.model_dump_json())
 
-    payload: dict[str, Any] = {"timestamp": timestamp, "configuration": config_dict}
-
+    payload: dict[str, Any] = {
+        "timestamp": timestamp, 
+        "configuration": config_dict
+    }
+    
     if targets is not None and preds is not None:
         # Convert to numpy arrays
-        targets = np.asarray(targets, dtype=np.uint8).ravel()  # Ensure 1D
-        preds = np.asarray(preds, dtype=np.uint8).ravel()  # Ensure 1D
+        targets = np.asarray(targets, dtype=np.uint8).ravel()
+        preds = np.asarray(preds, dtype=np.uint8).ravel()
 
         # Validate shapes
         if targets.shape != preds.shape:
@@ -62,12 +68,15 @@ def save_run_data(
             targets,
             preds,
             target_names=target_names,
+            labels=list(range(num_classes)),
             output_dict=True,
             zero_division=0,
         )
         payload["results"] = report_dict
 
-    with open(filepath, "w") as f:
+    with open(filepath, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=4, default=str)
 
     print(f"Run data successfully saved to: {filepath}")
+
+    return filepath
