@@ -1,0 +1,65 @@
+random_state: 42
+
+dataset:
+  classes:
+    NORMAL: "NORMAL"
+    CNV: "CNV"
+    DRUSEN: "DRUSEN"
+    DME: "DME"
+  max_samples_per_class: 300
+
+preprocessing:
+  - cropper:
+      top: 8
+      bottom: 8
+      left: 8
+      right: 8
+  - corner_artifact_remover:
+      min_threshold: 217
+  - dwt_denoiser:
+      method: "VisuShrink"
+      wavelet: "sym2"
+      mode: "soft"
+      wavelet_levels: 1
+      rescale_sigma: false
+  - rpe_roi_aligner:
+      roi_above: 137
+      roi_below: 51
+      blur_sigma: 6
+      max_jump: 10
+      poly_degree: 6
+  - resizer:
+      target_size: [256, 120]
+
+feature_extraction:
+  - cdch:
+      angle_step: 45
+      center: [0.641723630123104, 0.5915339808178999]
+      pixel_range: [35, 238]
+      bins: 224
+  - hog:
+      orientations: 10
+      pixels_per_cell: [16, 16]
+      cells_per_block: [3, 3]
+      block_norm: "L2-Hys"
+      transform_sqrt: true
+
+dimensionality_reduction:
+  - pca:
+      n_components: 127
+      whiten: false
+      svd_solver: "randomized"
+      random_state: 42
+      iterated_power: 7
+      power_iteration_normalizer: "LU"
+
+classification:
+  - svm:
+      kernel: "rbf"
+      C: 12.161932219698869
+      gamma: 2.585874259772437e-05
+      class_weight: "balanced"
+      probability: true
+      shrinking: true
+      n_jobs: -1
+      degree: 5
