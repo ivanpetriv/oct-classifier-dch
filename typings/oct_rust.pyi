@@ -11,7 +11,7 @@ def extract_ldch(
     bins: int,
 ) -> np.ndarray:
     """
-    Extracts the cumulative directional histogram using PyO3 and Rust.
+    Extracts Linear Distributed Cumulative Histograms using Rust.
     """
 
 def extract_cdch(
