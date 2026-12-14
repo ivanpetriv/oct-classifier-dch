@@ -1,4 +1,4 @@
-"""Type annotations for DCH Rust implementations"""
+"""Type annotations for Rust implementations"""
 
 import numpy as np
 
