@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=./run_schema.json
+random_state: 42
+
+dataset:
+  classes:
+    NORMAL: "NORMAL"
+    CNV: "CNV"
+    DRUSEN: "DRUSEN"
+    DME: "DME"
+  max_samples_per_class: 1000
+
+preprocessing:
+  - cropper:
+      top: 8
+      bottom: 8
+      left: 8
+      right: 8
+  - corner_artifact_remover:
+      min_threshold: 217
+  - dwt_denoiser:
+      method: "VisuShrink"
+      wavelet: "sym2"
+      mode: "soft"
+      wavelet_levels: 1
+      rescale_sigma: false
+  - rpe_roi_aligner:
+      roi_above: 137
+      roi_below: 51
+      blur_sigma: 6
+      max_jump: 10
+      poly_degree: 6
+  - resizer:
+      target_size: [256, 120]
+
+feature_extraction:
+  - hog:
+      orientations: 15
+      pixels_per_cell: [8, 8]
+      cells_per_block: [3, 3]
+      block_norm: "L2-Hys"
+      transform_sqrt: true
+
+dimensionality_reduction:
+  - pca:
+      n_components: 111
+      whiten: true
+      svd_solver: "randomized"
+      random_state: 42
+      iterated_power: 6
+      power_iteration_normalizer: "LU"
+
+classification:
+  - logistic_regression:
+      C: 6.142860525294034
+      class_weight: "balanced"
+      solver: "lbfgs"
+      max_iter: 5000
+      random_state: 42
