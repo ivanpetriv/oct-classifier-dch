@@ -7,7 +7,7 @@ dataset:
     CNV: "CNV"
     DRUSEN: "DRUSEN"
     DME: "DME"
-  max_samples_per_class: 3000
+  max_samples_per_class: 300
 
 preprocessing:
   - cropper:
@@ -17,12 +17,16 @@ preprocessing:
       right: 8
   - corner_artifact_remover:
       min_threshold: 217
+      approximation_epsilon: 0.01
+      max_area_ratio: 0.50
+      ksize: [5, 5]
   - dwt_denoiser:
       method: "VisuShrink"
       wavelet: "sym2"
       mode: "soft"
       wavelet_levels: 1
       rescale_sigma: false
+      channel_axis: null
   - rpe_roi_aligner:
       roi_above: 137
       roi_below: 51
@@ -56,5 +60,4 @@ classification:
       class_weight: "balanced"
       probability: true
       shrinking: true
-      n_jobs: 1
       degree: 5

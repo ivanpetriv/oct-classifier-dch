@@ -22,7 +22,7 @@ _CLASSIFICATION_REGISTRY: dict[str, type[BaseEstimator]] = {
 def _get_classification(name: str, **kwargs: Any) -> BaseEstimator:
     """Instantiates the classifier with the given params."""
     model_class = _CLASSIFICATION_REGISTRY.get(name.lower())
-    if not model_class:
+    if model_class is None:
         valid_options = ", ".join(_CLASSIFICATION_REGISTRY.keys())
         raise ValueError(f"Classifier '{name}' not found. Available: {valid_options}")
     return model_class(**kwargs)
@@ -46,11 +46,10 @@ def create_classification_step(
     classifier_model = classification_config[0]
     classifier_dict = classifier_model.model_dump(exclude_none=True)
 
+    # TODO: Add support for multiple classifiers
     for name, params in classifier_dict.items():
         model_class = _CLASSIFICATION_REGISTRY.get(name.lower())
 
-        # Safely inject the global random state only if the specific
-        # sklearn classifier accepts it in its constructor and it wasn't defined in YAML
         if (
             model_class
             and "random_state" in inspect.signature(model_class).parameters

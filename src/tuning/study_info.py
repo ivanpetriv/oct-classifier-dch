@@ -12,6 +12,9 @@ def print_results(study: optuna.Study, top: int = 10) -> None:
     """
     Prints the results of the Optuna study
     """
+    if top < 1:
+        raise ValueError("'top' must be greater than zero.")
+    
     try:
         best_trial = study.best_trial
     except ValueError:

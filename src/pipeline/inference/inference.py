@@ -18,7 +18,7 @@ class Inferrer:
 
         Args:
             model (Pipeline): Trained model.
-            classes (dict[str, str]): Classes mapping.
+            classes (dict[str, str]): Classes mapping. Order matters and should match the training order.
             preprocessing (PreprocessingPipeline | None): Preprocessing pipeline.
         """
         self.preprocessing = preprocessing

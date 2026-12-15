@@ -42,13 +42,13 @@ def _get_reduction(name: str, **kwargs: Any):
 def create_reduction_step(
     reduction_config: list[DimensionalityReductionOption],
 ) -> BaseEstimator:
-    reducer_model = reduction_config[0]
-    reducer_dict = reducer_model.model_dump(exclude_none=True)
+    if len(reduction_config) != 1:
+        raise ValueError(
+            "Exactly one dimensionality reduction technique must be configured."
+        )
 
+    reduction_dict = reduction_config[0].model_dump(exclude_none=True)
     # Currently supports only 1 reductor
-    name, params = next(iter(reducer_dict.items()))
+    name, params = next(iter(reduction_dict.items()))
 
-    if name == "pca":
-        return SafePCA(**params)
-    else:
-        raise ValueError(f"Unknown dimensionality reduction technique: {name}")
+    return _get_reduction(name, **params)

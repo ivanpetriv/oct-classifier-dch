@@ -25,6 +25,7 @@ from pipeline._pipeline_builders.preprocessing_builder import (
 )
 from pipeline.pipeline_builder import build_pipeline
 from pipeline.preprocessing.preprocessing_pipeline import PreprocessingPipeline
+from pipeline.inference.inference import Inferrer
 from pipeline.validation.cross_validation import CrossValidation
 from services.save_run_data import save_run_data
 from tuning.converter import generate_optuna_seed
@@ -69,10 +70,10 @@ def run_training(
         y_pred = pipeline.predict(X_all)
         save_run_data(new_model_path, config, y_all, y_pred)
 
-        path_obj = Path(new_model_path / "model.joblib")
+        path_obj = new_model_path / "model.joblib"
         path_obj.parent.mkdir(parents=True, exist_ok=True)
 
-        joblib.dump(pipeline, str(path_obj))
+        joblib.dump(pipeline, path_obj)
 
 
 def run_kfold(
@@ -84,9 +85,6 @@ def run_kfold(
     """
     Runs a k-fold validation on the dataset to measure the average F1-score across all folds.
     """
-    if n_folds_to_use is None:
-        n_folds_to_use = n_splits
-
     if config.preprocessing is not None:
         preprocessing = PreprocessingPipeline(
             create_preprocessors_from_config(config.preprocessing)
@@ -104,9 +102,10 @@ def run_kfold(
 
     pipeline = build_pipeline(config)
 
-    runner = CrossValidation(pipeline, dataset, n_splits, config.random_state)
+    runner = CrossValidation(pipeline, dataset, config.random_state)
 
-    runner.run(n_folds_to_use)
+    f1_score = runner.run(n_splits, n_folds_to_use)
+    print(f"Average F1-score: {f1_score}")
 
 
 def run_inference(config: OctConfig, image_path: Path, model_path: Path):
@@ -125,12 +124,13 @@ def run_inference(config: OctConfig, image_path: Path, model_path: Path):
 
     model = joblib.load(model_path)
 
-    idx_to_class = {v: k for k, v in config.dataset.classes.items()}
+    inferrer = Inferrer(
+        model=model,
+        classes=config.dataset.classes,
+        preprocessing=preprocessing,
+    )
 
-    prediction_idx = model.predict([image])[0]
-    predicted_class = idx_to_class[int(prediction_idx)]
-
-    print(predicted_class)
+    print(inferrer.infer(image))
 
 
 def run_test(config: OctConfig, test_dataset_path: Path, model_path: Path):
@@ -184,6 +184,7 @@ def run_study(
     n_jobs: int,
     random_state: int | None,
 ) -> optuna.Study:
+    TRIAL_PATIENCE: int = 100
 
     print(f"Tuning the study:                  {study_name}")
     print("=" * 70)
@@ -193,7 +194,6 @@ def run_study(
         dataset_path=dataset_path,
         n_folds=n_splits,
         n_folds_to_use=n_folds,
-        random_state=random_state,
     )
 
     study = create_study(
@@ -216,15 +216,16 @@ def run_study(
         n_jobs=n_jobs,
         show_progress_bar=True,
         gc_after_trial=True,
-        callbacks=[EarlyStoppingCallback(patience=100)],
+        callbacks=[EarlyStoppingCallback(patience=TRIAL_PATIENCE)],
     )
 
+    # TODO: Make it work for every os
     os.system("paplay /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null")
 
     return study
 
 
-def run_dataset_preprocessing(config: OctConfig, preprocessed_save_path: Path):
+def run_dataset_preprocessing(config: OctConfig, dataset_path: Path, preprocessed_save_path: Path):
     """
     Runs image preprocessing on the dataset and saves the preprocessed images on disc.
     """
@@ -237,7 +238,7 @@ def run_dataset_pruning(config: OctConfig):
 
 
 def run_feature_extracting_visualization(
-    config: OctConfig, image_path: Path, save_vis_path: Path
+    config: OctConfig, image_path: Path, save_vis_path: Path | None
 ):
     """
     Visualizes the lines across which the feature extraction happens.
@@ -250,7 +251,7 @@ def run_feature_extracting_visualization(
     with Image.open(image_path) as file_object:
         img_arr = np.array(file_object.convert("L"))
         visualizer = FeatureExtractorVisualizer(extractors)
-        visualizer.visualize(img_arr)
+        visualizer.visualize(img_arr, save_vis_path)
 
 
 def run_preprocessing_visualization(
@@ -259,6 +260,16 @@ def run_preprocessing_visualization(
     """
     Visualizes the effect of each preprocessing step on an image.
     """
+    if not config.preprocessing:
+        raise ValueError("No feature extractors configured in run.yaml")
+
+    preprocessing = create_preprocessors_from_config(config.preprocessing)
+
+    with Image.open(image_path) as file_object:
+        img_arr = np.array(file_object.convert("L"))
+        # visualizer = FeatureExtractorVisualizer(extractors)
+        # visualizer.visualize(img_arr, save_vis_path)
+
 
 
 def run_config_schema_generation(output_file: Path):

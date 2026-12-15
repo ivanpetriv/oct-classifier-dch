@@ -36,15 +36,13 @@ class OptunaTuner:
         dataset_path: Path,
         n_folds: int,
         n_folds_to_use: int | None,
-        random_state: int | None,
     ) -> None:
         self.base_config = base_config
         self.dataset_path = dataset_path
         self.n_folds = n_folds
         self.n_folds_to_use = n_folds_to_use
-        self.random_state = random_state
 
-    def objective(self, trial: optuna.Trial) -> float | None:
+    def objective(self, trial: optuna.Trial) -> float:
         """
         Runs the pipeline with the generated config.
         Args:
@@ -77,7 +75,7 @@ class OptunaTuner:
             runner = CrossValidation(
                 pipeline,
                 dataset,
-                self.random_state,
+                config.random_state,
             )
 
             return runner.run(
@@ -88,6 +86,8 @@ class OptunaTuner:
             if "infs or NaNs" in str(e):
                 trial.report(0.0, step=0)
                 raise optuna.TrialPruned()
+            else:
+                raise
 
     def _configure_trial(
         self,

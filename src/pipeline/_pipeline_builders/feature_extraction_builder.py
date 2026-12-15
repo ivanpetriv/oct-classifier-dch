@@ -24,14 +24,14 @@ _FEATURE_EXTRACTION_REGISTRY: dict[str, type[BaseFeatureExtractor]] = {
 
 def _get_feature_extraction(name: str, **kwargs: Any) -> BaseFeatureExtractor:
     extractor = _FEATURE_EXTRACTION_REGISTRY.get(name.lower())
-    if not extractor:
+    if extractor is None:
         valid_options = ", ".join(_FEATURE_EXTRACTION_REGISTRY.keys())
         raise ValueError(
             f"Feature extractor '{name}' not found. Available: {valid_options}"
         )
     return extractor(**kwargs)
 
-
+# TODO: Merge the two implementations
 def create_feature_extraction_union_from_config(
     pipeline_config: list[FeatureExtractionOption],
 ) -> BaseEstimator:
@@ -43,6 +43,9 @@ def create_feature_extraction_union_from_config(
         for step_name, params in step_dict.items():
             step_object = _get_feature_extraction(step_name, **params)
             pipeline_steps.append((f"{step_name}_{i}", step_object))
+
+    if len(pipeline_steps) == 0:
+        raise ValueError("At least one feature extractor must be configured.")
 
     if len(pipeline_steps) == 1:
         return pipeline_steps[0][1]

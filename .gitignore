@@ -1,6 +1,4 @@
-model_output/
-models/
-run_data/
+artifacts/
 dataset/
 
 .vscode/

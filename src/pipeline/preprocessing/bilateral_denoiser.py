@@ -8,8 +8,8 @@ from .preprocessing_step import PreprocessingStep
 class BilateralDenoiser(PreprocessingStep):
     def __init__(self, d: int, sigma_color: int, sigma_space: int):
         """
-        :param d: Diameter of pixel neighborhood (9 is standard for medical/moderate noise).
-        :param sigma_color: The threshold for edge detection. Lower = stricter edge preservation.
+        :param d: Diameter of pixel neighborhood.
+        :param sigma_color: The threshold for edge detection. Lower value - stricter edge preservation.
         :param sigma_space: The physical distance to blur within.
         """
         self.d = d

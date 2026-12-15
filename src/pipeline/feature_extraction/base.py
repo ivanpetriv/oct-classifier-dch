@@ -12,14 +12,12 @@ class BaseFeatureExtractor(ABC, BaseEstimator, TransformerMixin):
     Base class for feature extractors.
     """
 
-    _hide_progress = os.environ.get("DISABLE_EXTRACTOR_BARS", "0") == "1"
-
     @abstractmethod
     def extract(self, image: npt.NDArray[np.uint8]) -> npt.NDArray[np.uint8]:
         """
         Converts an image to a histogram.
         Args:
-            image (np.ndarray): 3D tensor representing image pixels (width*height*channels).
+            image (np.ndarray): Image pixels (width*height*channels).
         Returns:
             np.ndarray: Numpy array representing the extracted features.
         """
@@ -34,7 +32,6 @@ class BaseFeatureExtractor(ABC, BaseEstimator, TransformerMixin):
         iterator = track(
             X,
             description=f"[cyan]Extracting {self.__class__.__name__}...",
-            disable=self._hide_progress,
         )
 
         for image in iterator:

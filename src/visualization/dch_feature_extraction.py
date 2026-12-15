@@ -9,6 +9,7 @@ from pipeline.feature_extraction.base import BaseFeatureExtractor
 from pipeline.feature_extraction.cdch import Cdch
 from pipeline.feature_extraction.ldch import Ldch
 from pipeline.feature_extraction.rdch import Rdch
+from pipeline.feature_extraction.ldch_py import LdchPy
 
 
 @dataclass
@@ -34,6 +35,7 @@ class FeatureExtractorVisualizer:
             Callable[[BaseFeatureExtractor, np.ndarray], VisualizationMetadata],
         ] = {
             Ldch: self._handle_ldch,
+            LdchPy: self._handle_ldch,
             Rdch: self._handle_rdch,
             Cdch: self._handle_cdch,
         }
@@ -70,9 +72,14 @@ class FeatureExtractorVisualizer:
         if save_path:
             plt.savefig(save_path, bbox_inches="tight")
             print(f"Saved visualization to {save_path}")
+            plt.close(fig)
         else:
             plt.show()
+            plt.close(fig)
 
+    # ------------------------------------
+    # Visualization metadata
+    # ------------------------------------
     def _get_visualization_metadata(
         self, extractor: BaseFeatureExtractor, image: np.ndarray
     ) -> VisualizationMetadata:
@@ -115,6 +122,9 @@ class FeatureExtractorVisualizer:
             y_label="Intensity Bins",
         )
 
+    # ------------------------------------
+    # Geometric shapes that split the image
+    # ------------------------------------
     def _render_image_overlay(
         self,
         ax: plt.Axes,
@@ -171,13 +181,21 @@ class FeatureExtractorVisualizer:
             step = image_height / extractor.sections
             for i in range(1, extractor.sections):
                 ax.axhline(
-                    int(i * step), color="red", linewidth=0.5, alpha=0.7, linestyle="--"
+                    int(i * step),
+                    color="red",
+                    linewidth=0.5,
+                    alpha=0.7,
+                    linestyle="--"
                 )
         elif extractor.layout == "col":
             step = image_width / extractor.sections
             for i in range(1, extractor.sections):
                 ax.axvline(
-                    int(i * step), color="red", linewidth=0.5, alpha=0.7, linestyle="--"
+                    int(i * step),
+                    color="red",
+                    linewidth=0.5,
+                    alpha=0.7,
+                    linestyle="--"
                 )
 
     def _draw_rdch_rings(
@@ -206,6 +224,7 @@ class FeatureExtractorVisualizer:
 
         ax.scatter(abs_center_x, abs_center_y, color="lime", s=4, zorder=3)
 
+    
     def _render_heatmap(
         self, ax: plt.Axes, features: np.ndarray, metadata: VisualizationMetadata
     ) -> None:

@@ -24,7 +24,7 @@ _PREPROCESSING_REGISTRY: dict[str, type[PreprocessingStep]] = {
 
 def _get_preprocessing(name: str, **kwargs: Any) -> PreprocessingStep:
     preprocessor = _PREPROCESSING_REGISTRY.get(name.lower())
-    if not preprocessor:
+    if preprocessor is None:
         valid_options = ", ".join(_PREPROCESSING_REGISTRY.keys())
         raise ValueError(f"Preprocessor '{name}' not found. Available: {valid_options}")
     return preprocessor(**kwargs)

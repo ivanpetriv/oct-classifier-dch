@@ -1,0 +1,1342 @@
+{
+    "$defs": {
+        "CDCHConfig": {
+            "properties": {
+                "cdch": {
+                    "$ref": "#/$defs/CDCHParams"
+                }
+            },
+            "required": [
+                "cdch"
+            ],
+            "title": "CDCHConfig",
+            "type": "object"
+        },
+        "CDCHParams": {
+            "properties": {
+                "center": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "maximum": 1.0,
+                            "minimum": 0.0,
+                            "type": "number"
+                        },
+                        {
+                            "maximum": 1.0,
+                            "minimum": 0.0,
+                            "type": "number"
+                        }
+                    ],
+                    "title": "Center",
+                    "type": "array"
+                },
+                "pixel_range": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Pixel Range",
+                    "type": "array"
+                },
+                "angle_step": {
+                    "maximum": 360,
+                    "minimum": 1,
+                    "title": "Angle Step",
+                    "type": "integer"
+                },
+                "bins": {
+                    "exclusiveMinimum": 0,
+                    "title": "Bins",
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "center",
+                "pixel_range",
+                "angle_step",
+                "bins"
+            ],
+            "title": "CDCHParams",
+            "type": "object"
+        },
+        "ClaheConfig": {
+            "properties": {
+                "clahe": {
+                    "$ref": "#/$defs/ClaheParams"
+                }
+            },
+            "required": [
+                "clahe"
+            ],
+            "title": "ClaheConfig",
+            "type": "object"
+        },
+        "ClaheParams": {
+            "properties": {
+                "clip_limit": {
+                    "exclusiveMinimum": 0.0,
+                    "title": "Clip Limit",
+                    "type": "number"
+                },
+                "tile_grid_size": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Tile Grid Size",
+                    "type": "array"
+                }
+            },
+            "required": [
+                "clip_limit",
+                "tile_grid_size"
+            ],
+            "title": "ClaheParams",
+            "type": "object"
+        },
+        "CornerArtifactRemoverConfig": {
+            "properties": {
+                "corner_artifact_remover": {
+                    "$ref": "#/$defs/CornerArtifactRemoverParams"
+                }
+            },
+            "required": [
+                "corner_artifact_remover"
+            ],
+            "title": "CornerArtifactRemoverConfig",
+            "type": "object"
+        },
+        "CornerArtifactRemoverParams": {
+            "properties": {
+                "min_threshold": {
+                    "maximum": 255,
+                    "minimum": 0,
+                    "title": "Min Threshold",
+                    "type": "integer"
+                },
+                "approximation_epsilon": {
+                    "exclusiveMinimum": 0.0,
+                    "title": "Approximation Epsilon",
+                    "type": "number"
+                },
+                "max_area_ratio": {
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "title": "Max Area Ratio",
+                    "type": "number"
+                },
+                "ksize": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Ksize",
+                    "type": "array"
+                }
+            },
+            "required": [
+                "min_threshold",
+                "approximation_epsilon",
+                "max_area_ratio",
+                "ksize"
+            ],
+            "title": "CornerArtifactRemoverParams",
+            "type": "object"
+        },
+        "CropperConfig": {
+            "properties": {
+                "cropper": {
+                    "$ref": "#/$defs/CropperParams"
+                }
+            },
+            "required": [
+                "cropper"
+            ],
+            "title": "CropperConfig",
+            "type": "object"
+        },
+        "CropperParams": {
+            "properties": {
+                "top": {
+                    "minimum": 0,
+                    "title": "Top",
+                    "type": "integer"
+                },
+                "bottom": {
+                    "minimum": 0,
+                    "title": "Bottom",
+                    "type": "integer"
+                },
+                "left": {
+                    "minimum": 0,
+                    "title": "Left",
+                    "type": "integer"
+                },
+                "right": {
+                    "minimum": 0,
+                    "title": "Right",
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "top",
+                "bottom",
+                "left",
+                "right"
+            ],
+            "title": "CropperParams",
+            "type": "object"
+        },
+        "Dataset": {
+            "properties": {
+                "classes": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "title": "Classes",
+                    "type": "object"
+                },
+                "max_samples_per_class": {
+                    "exclusiveMinimum": 0,
+                    "title": "Max Samples Per Class",
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "classes",
+                "max_samples_per_class"
+            ],
+            "title": "Dataset",
+            "type": "object"
+        },
+        "DwtDenoiserConfig": {
+            "properties": {
+                "dwt_denoiser": {
+                    "$ref": "#/$defs/DwtDenoiserParams"
+                }
+            },
+            "required": [
+                "dwt_denoiser"
+            ],
+            "title": "DwtDenoiserConfig",
+            "type": "object"
+        },
+        "DwtDenoiserParams": {
+            "properties": {
+                "wavelet": {
+                    "minLength": 1,
+                    "title": "Wavelet",
+                    "type": "string"
+                },
+                "mode": {
+                    "minLength": 1,
+                    "title": "Mode",
+                    "type": "string"
+                },
+                "wavelet_levels": {
+                    "exclusiveMinimum": 0,
+                    "title": "Wavelet Levels",
+                    "type": "integer"
+                },
+                "method": {
+                    "minLength": 1,
+                    "title": "Method",
+                    "type": "string"
+                },
+                "rescale_sigma": {
+                    "title": "Rescale Sigma",
+                    "type": "boolean"
+                },
+                "channel_axis": {
+                    "anyOf": [
+                        {
+                            "minimum": -1,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Channel Axis"
+                }
+            },
+            "required": [
+                "wavelet",
+                "mode",
+                "wavelet_levels",
+                "method",
+                "rescale_sigma",
+                "channel_axis"
+            ],
+            "title": "DwtDenoiserParams",
+            "type": "object"
+        },
+        "HOGConfig": {
+            "properties": {
+                "hog": {
+                    "$ref": "#/$defs/HOGParams"
+                }
+            },
+            "required": [
+                "hog"
+            ],
+            "title": "HOGConfig",
+            "type": "object"
+        },
+        "HOGParams": {
+            "properties": {
+                "orientations": {
+                    "maximum": 36,
+                    "minimum": 1,
+                    "title": "Orientations",
+                    "type": "integer"
+                },
+                "pixels_per_cell": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Pixels Per Cell",
+                    "type": "array"
+                },
+                "cells_per_block": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Cells Per Block",
+                    "type": "array"
+                },
+                "transform_sqrt": {
+                    "title": "Transform Sqrt",
+                    "type": "boolean"
+                },
+                "block_norm": {
+                    "enum": [
+                        "L1",
+                        "L1-sqrt",
+                        "L2",
+                        "L2-Hys"
+                    ],
+                    "title": "Block Norm",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "orientations",
+                "pixels_per_cell",
+                "cells_per_block",
+                "transform_sqrt",
+                "block_norm"
+            ],
+            "title": "HOGParams",
+            "type": "object"
+        },
+        "KNNConfig": {
+            "properties": {
+                "knn": {
+                    "$ref": "#/$defs/KNNParams"
+                }
+            },
+            "required": [
+                "knn"
+            ],
+            "title": "KNNConfig",
+            "type": "object"
+        },
+        "KNNParams": {
+            "properties": {
+                "n_neighbors": {
+                    "exclusiveMinimum": 0,
+                    "title": "N Neighbors",
+                    "type": "integer"
+                },
+                "weights": {
+                    "enum": [
+                        "uniform",
+                        "distance"
+                    ],
+                    "title": "Weights",
+                    "type": "string"
+                },
+                "p": {
+                    "minimum": 1,
+                    "title": "P",
+                    "type": "integer"
+                },
+                "metric": {
+                    "enum": [
+                        "minkowski",
+                        "cosine"
+                    ],
+                    "title": "Metric",
+                    "type": "string"
+                },
+                "algorithm": {
+                    "default": "auto",
+                    "enum": [
+                        "auto",
+                        "ball_tree",
+                        "kd_tree",
+                        "brute"
+                    ],
+                    "title": "Algorithm",
+                    "type": "string"
+                },
+                "leaf_size": {
+                    "exclusiveMinimum": 0,
+                    "title": "Leaf Size",
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "n_neighbors",
+                "weights",
+                "p",
+                "metric",
+                "leaf_size"
+            ],
+            "title": "KNNParams",
+            "type": "object"
+        },
+        "LBPConfig": {
+            "properties": {
+                "lbp": {
+                    "$ref": "#/$defs/LBPParams"
+                }
+            },
+            "required": [
+                "lbp"
+            ],
+            "title": "LBPConfig",
+            "type": "object"
+        },
+        "LBPParams": {
+            "properties": {
+                "n_points": {
+                    "exclusiveMinimum": 0,
+                    "title": "N Points",
+                    "type": "integer"
+                },
+                "radius": {
+                    "exclusiveMinimum": 0,
+                    "title": "Radius",
+                    "type": "integer"
+                },
+                "method": {
+                    "enum": [
+                        "default",
+                        "ror",
+                        "uniform",
+                        "nri_uniform",
+                        "var"
+                    ],
+                    "title": "Method",
+                    "type": "string"
+                },
+                "norm": {
+                    "enum": [
+                        "l1",
+                        "l2"
+                    ],
+                    "title": "Norm",
+                    "type": "string"
+                },
+                "padding_threshold": {
+                    "minimum": 0,
+                    "title": "Padding Threshold",
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "n_points",
+                "radius",
+                "method",
+                "norm",
+                "padding_threshold"
+            ],
+            "title": "LBPParams",
+            "type": "object"
+        },
+        "LDCHConfig": {
+            "properties": {
+                "ldch": {
+                    "$ref": "#/$defs/LDCHParams"
+                }
+            },
+            "required": [
+                "ldch"
+            ],
+            "title": "LDCHConfig",
+            "type": "object"
+        },
+        "LDCHParams": {
+            "properties": {
+                "sections": {
+                    "exclusiveMinimum": 0,
+                    "title": "Sections",
+                    "type": "integer"
+                },
+                "layout": {
+                    "enum": [
+                        "row",
+                        "col"
+                    ],
+                    "title": "Layout",
+                    "type": "string"
+                },
+                "pixel_range": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Pixel Range",
+                    "type": "array"
+                },
+                "bins": {
+                    "exclusiveMinimum": 0,
+                    "title": "Bins",
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "sections",
+                "layout",
+                "pixel_range",
+                "bins"
+            ],
+            "title": "LDCHParams",
+            "type": "object"
+        },
+        "LRConfig": {
+            "properties": {
+                "logistic_regression": {
+                    "$ref": "#/$defs/LRParams"
+                }
+            },
+            "required": [
+                "logistic_regression"
+            ],
+            "title": "LRConfig",
+            "type": "object"
+        },
+        "LRParams": {
+            "properties": {
+                "C": {
+                    "exclusiveMinimum": 0.0,
+                    "title": "C",
+                    "type": "number"
+                },
+                "class_weight": {
+                    "anyOf": [
+                        {
+                            "const": "balanced",
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Class Weight"
+                },
+                "solver": {
+                    "enum": [
+                        "lbfgs",
+                        "saga"
+                    ],
+                    "title": "Solver",
+                    "type": "string"
+                },
+                "max_iter": {
+                    "exclusiveMinimum": 0,
+                    "title": "Max Iter",
+                    "type": "integer"
+                },
+                "random_state": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Random State"
+                }
+            },
+            "required": [
+                "C",
+                "class_weight",
+                "solver",
+                "max_iter",
+                "random_state"
+            ],
+            "title": "LRParams",
+            "type": "object"
+        },
+        "PCAConfig": {
+            "properties": {
+                "pca": {
+                    "$ref": "#/$defs/PCAParams"
+                }
+            },
+            "required": [
+                "pca"
+            ],
+            "title": "PCAConfig",
+            "type": "object"
+        },
+        "PCAParams": {
+            "properties": {
+                "n_components": {
+                    "minimum": 0,
+                    "title": "N Components",
+                    "type": "integer"
+                },
+                "whiten": {
+                    "title": "Whiten",
+                    "type": "boolean"
+                },
+                "svd_solver": {
+                    "enum": [
+                        "auto",
+                        "full",
+                        "covariance_eigh",
+                        "arpack",
+                        "randomized"
+                    ],
+                    "title": "Svd Solver",
+                    "type": "string"
+                },
+                "iterated_power": {
+                    "anyOf": [
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "const": "auto",
+                            "type": "string"
+                        }
+                    ],
+                    "title": "Iterated Power"
+                },
+                "power_iteration_normalizer": {
+                    "enum": [
+                        "auto",
+                        "QR",
+                        "LU",
+                        "none"
+                    ],
+                    "title": "Power Iteration Normalizer",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "n_components",
+                "whiten",
+                "svd_solver",
+                "iterated_power",
+                "power_iteration_normalizer"
+            ],
+            "title": "PCAParams",
+            "type": "object"
+        },
+        "RDCHConfig": {
+            "properties": {
+                "rdch": {
+                    "$ref": "#/$defs/RDCHParams"
+                }
+            },
+            "required": [
+                "rdch"
+            ],
+            "title": "RDCHConfig",
+            "type": "object"
+        },
+        "RDCHParams": {
+            "properties": {
+                "ring_step": {
+                    "exclusiveMinimum": 0,
+                    "title": "Ring Step",
+                    "type": "integer"
+                },
+                "center": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "minimum": 0.0,
+                            "type": "number"
+                        },
+                        {
+                            "minimum": 0.0,
+                            "type": "number"
+                        }
+                    ],
+                    "title": "Center",
+                    "type": "array"
+                },
+                "pixel_range": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Pixel Range",
+                    "type": "array"
+                },
+                "bins": {
+                    "exclusiveMinimum": 0,
+                    "title": "Bins",
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "ring_step",
+                "center",
+                "pixel_range",
+                "bins"
+            ],
+            "title": "RDCHParams",
+            "type": "object"
+        },
+        "RandomForestConfig": {
+            "properties": {
+                "random_forest": {
+                    "$ref": "#/$defs/RandomForestParams"
+                }
+            },
+            "required": [
+                "random_forest"
+            ],
+            "title": "RandomForestConfig",
+            "type": "object"
+        },
+        "RandomForestParams": {
+            "properties": {
+                "n_estimators": {
+                    "exclusiveMinimum": 0,
+                    "title": "N Estimators",
+                    "type": "integer"
+                },
+                "max_depth": {
+                    "anyOf": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "Max Depth"
+                },
+                "min_samples_split": {
+                    "minimum": 2,
+                    "title": "Min Samples Split",
+                    "type": "integer"
+                },
+                "min_samples_leaf": {
+                    "exclusiveMinimum": 0,
+                    "title": "Min Samples Leaf",
+                    "type": "integer"
+                },
+                "max_features": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "sqrt",
+                                "log2"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Max Features"
+                },
+                "bootstrap": {
+                    "title": "Bootstrap",
+                    "type": "boolean"
+                },
+                "max_samples": {
+                    "anyOf": [
+                        {
+                            "exclusiveMinimum": 0.0,
+                            "maximum": 1.0,
+                            "type": "number"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Max Samples"
+                },
+                "criterion": {
+                    "enum": [
+                        "gini",
+                        "entropy",
+                        "log_loss"
+                    ],
+                    "title": "Criterion",
+                    "type": "string"
+                },
+                "class_weight": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "balanced",
+                                "balanced_subsample"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Class Weight"
+                },
+                "random_state": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Random State"
+                },
+                "n_jobs": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "N Jobs"
+                }
+            },
+            "required": [
+                "n_estimators",
+                "min_samples_split",
+                "min_samples_leaf",
+                "max_features",
+                "bootstrap",
+                "max_samples",
+                "criterion",
+                "class_weight",
+                "random_state"
+            ],
+            "title": "RandomForestParams",
+            "type": "object"
+        },
+        "ResizerConfig": {
+            "properties": {
+                "resizer": {
+                    "$ref": "#/$defs/ResizerParams"
+                }
+            },
+            "required": [
+                "resizer"
+            ],
+            "title": "ResizerConfig",
+            "type": "object"
+        },
+        "ResizerParams": {
+            "properties": {
+                "target_size": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "title": "Target Size",
+                    "type": "array"
+                }
+            },
+            "required": [
+                "target_size"
+            ],
+            "title": "ResizerParams",
+            "type": "object"
+        },
+        "RpeRoiAlignerConfig": {
+            "properties": {
+                "rpe_roi_aligner": {
+                    "$ref": "#/$defs/RpeRoiAlignerParams"
+                }
+            },
+            "required": [
+                "rpe_roi_aligner"
+            ],
+            "title": "RpeRoiAlignerConfig",
+            "type": "object"
+        },
+        "RpeRoiAlignerParams": {
+            "properties": {
+                "roi_above": {
+                    "minimum": 0,
+                    "title": "Roi Above",
+                    "type": "integer"
+                },
+                "roi_below": {
+                    "minimum": 0,
+                    "title": "Roi Below",
+                    "type": "integer"
+                },
+                "blur_sigma": {
+                    "exclusiveMinimum": 0,
+                    "title": "Blur Sigma",
+                    "type": "integer"
+                },
+                "max_jump": {
+                    "exclusiveMinimum": 0,
+                    "title": "Max Jump",
+                    "type": "integer"
+                },
+                "poly_degree": {
+                    "exclusiveMinimum": 0,
+                    "title": "Poly Degree",
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "roi_above",
+                "roi_below",
+                "blur_sigma",
+                "max_jump",
+                "poly_degree"
+            ],
+            "title": "RpeRoiAlignerParams",
+            "type": "object"
+        },
+        "SVMConfig": {
+            "properties": {
+                "svm": {
+                    "discriminator": {
+                        "mapping": {
+                            "linear": "#/$defs/SVMLinearParams",
+                            "poly": "#/$defs/SVMPolyParams",
+                            "rbf": "#/$defs/SVMRbfParams"
+                        },
+                        "propertyName": "kernel"
+                    },
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/SVMLinearParams"
+                        },
+                        {
+                            "$ref": "#/$defs/SVMRbfParams"
+                        },
+                        {
+                            "$ref": "#/$defs/SVMPolyParams"
+                        }
+                    ],
+                    "title": "Svm"
+                }
+            },
+            "required": [
+                "svm"
+            ],
+            "title": "SVMConfig",
+            "type": "object"
+        },
+        "SVMLinearParams": {
+            "properties": {
+                "kernel": {
+                    "const": "linear",
+                    "title": "Kernel",
+                    "type": "string"
+                },
+                "C": {
+                    "exclusiveMinimum": 0.0,
+                    "title": "C",
+                    "type": "number"
+                },
+                "shrinking": {
+                    "title": "Shrinking",
+                    "type": "boolean"
+                },
+                "class_weight": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "additionalProperties": {
+                                "type": "integer"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Class Weight"
+                },
+                "n_jobs": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "N Jobs"
+                }
+            },
+            "required": [
+                "kernel",
+                "C",
+                "shrinking",
+                "class_weight"
+            ],
+            "title": "SVMLinearParams",
+            "type": "object"
+        },
+        "SVMPolyParams": {
+            "properties": {
+                "kernel": {
+                    "const": "poly",
+                    "title": "Kernel",
+                    "type": "string"
+                },
+                "C": {
+                    "exclusiveMinimum": 0.0,
+                    "title": "C",
+                    "type": "number"
+                },
+                "gamma": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "minimum": 0.0,
+                            "type": "number"
+                        }
+                    ],
+                    "title": "Gamma"
+                },
+                "degree": {
+                    "minimum": 0,
+                    "title": "Degree",
+                    "type": "integer"
+                },
+                "shrinking": {
+                    "title": "Shrinking",
+                    "type": "boolean"
+                },
+                "class_weight": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "additionalProperties": {
+                                "type": "integer"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Class Weight"
+                },
+                "n_jobs": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "N Jobs"
+                }
+            },
+            "required": [
+                "kernel",
+                "C",
+                "gamma",
+                "degree",
+                "shrinking",
+                "class_weight"
+            ],
+            "title": "SVMPolyParams",
+            "type": "object"
+        },
+        "SVMRbfParams": {
+            "properties": {
+                "kernel": {
+                    "const": "rbf",
+                    "title": "Kernel",
+                    "type": "string"
+                },
+                "C": {
+                    "exclusiveMinimum": 0.0,
+                    "title": "C",
+                    "type": "number"
+                },
+                "gamma": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "minimum": 0.0,
+                            "type": "number"
+                        }
+                    ],
+                    "title": "Gamma"
+                },
+                "shrinking": {
+                    "title": "Shrinking",
+                    "type": "boolean"
+                },
+                "class_weight": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "additionalProperties": {
+                                "type": "integer"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "title": "Class Weight"
+                },
+                "n_jobs": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "N Jobs"
+                }
+            },
+            "required": [
+                "kernel",
+                "C",
+                "gamma",
+                "shrinking",
+                "class_weight"
+            ],
+            "title": "SVMRbfParams",
+            "type": "object"
+        }
+    },
+    "additionalProperties": false,
+    "description": "Model that validates a YAML file against its internal rules.",
+    "properties": {
+        "random_state": {
+            "anyOf": [
+                {
+                    "type": "integer"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "title": "Random State"
+        },
+        "dataset": {
+            "$ref": "#/$defs/Dataset"
+        },
+        "preprocessing": {
+            "anyOf": [
+                {
+                    "items": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/$defs/CropperConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/CornerArtifactRemoverConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/DwtDenoiserConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/ClaheConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/RpeRoiAlignerConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/ResizerConfig"
+                            }
+                        ]
+                    },
+                    "type": "array"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "default": null,
+            "title": "Preprocessing"
+        },
+        "feature_extraction": {
+            "anyOf": [
+                {
+                    "items": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/$defs/HOGConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/LBPConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/CDCHConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/LDCHConfig"
+                            },
+                            {
+                                "$ref": "#/$defs/RDCHConfig"
+                            }
+                        ]
+                    },
+                    "type": "array"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "default": null,
+            "title": "Feature Extraction"
+        },
+        "dimensionality_reduction": {
+            "anyOf": [
+                {
+                    "items": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/$defs/PCAConfig"
+                            }
+                        ]
+                    },
+                    "type": "array"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "default": null,
+            "title": "Dimensionality Reduction"
+        },
+        "classification": {
+            "items": {
+                "oneOf": [
+                    {
+                        "$ref": "#/$defs/SVMConfig"
+                    },
+                    {
+                        "$ref": "#/$defs/RandomForestConfig"
+                    },
+                    {
+                        "$ref": "#/$defs/KNNConfig"
+                    },
+                    {
+                        "$ref": "#/$defs/LRConfig"
+                    }
+                ]
+            },
+            "title": "Classification",
+            "type": "array"
+        }
+    },
+    "required": [
+        "random_state",
+        "dataset",
+        "classification"
+    ],
+    "title": "OctConfig",
+    "type": "object"
+}

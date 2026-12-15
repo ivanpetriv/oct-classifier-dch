@@ -58,14 +58,11 @@ dimensionality_reduction:
       power_iteration_normalizer: "QR"
 
 classification:
-  - random_forest:
-      bootstrap: true
-      criterion: "entropy"
-      n_estimators: 500
-      max_depth: 43
-      max_samples: 0.9993905490797066
-      min_samples_split: 4
-      min_samples_leaf: 2
-      max_features: "sqrt"
+  - svm:
+      kernel: "rbf"
+      C: 1.9179538838424386
+      gamma: 2.3558479236930363e-05
       class_weight: "balanced"
-      random_state: 42
+      probability: true
+      shrinking: false
+      degree: 5

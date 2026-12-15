@@ -28,13 +28,39 @@ from config.preprocessing_options import (
     RpeRoiAlignerConfig,
 )
 
+# TODO: Avoid explicit mapping
+_CONFIG_TAGS = {
+    CropperConfig: "cropper",
+    CornerArtifactRemoverConfig: "corner_artifact_remover",
+    DwtDenoiserConfig: "dwt_denoiser",
+    ClaheConfig: "clahe",
+    RpeRoiAlignerConfig: "rpe_roi_aligner",
+    ResizerConfig: "resizer",
+    HOGConfig: "hog",
+    LBPConfig: "lbp",
+    CDCHConfig: "cdch",
+    LDCHConfig: "ldch",
+    RDCHConfig: "rdch",
+    PCAConfig: "pca",
+    SVMConfig: "svm",
+    RandomForestConfig: "random_forest",
+    KNNConfig: "knn",
+    LRConfig: "logistic_regression",
+}
+
 
 def get_config_discriminator(value: dict[str, Any] | Any) -> str:
-    """Extract discriminator key from config dict or object."""
+    """Extract the discriminator key from a config dictionary or model."""
     if isinstance(value, dict):
-        return next(iter(value.keys()))
-    return value.__class__.__name__.replace("Config", "").lower()
+        return next(iter(value))
 
+    try:
+        return _CONFIG_TAGS[type(value)]
+    except KeyError:
+        raise ValueError(
+            f"Unsupported configuration type: {type(value).__name__}"
+        ) from None
+        
 
 PreprocessingOption = Annotated[
     Annotated[CropperConfig, Tag("cropper")]

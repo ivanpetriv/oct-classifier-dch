@@ -10,10 +10,11 @@ from .preprocessing_step import PreprocessingStep
 class PreprocessingPipeline:
     def __init__(
         self,
-        steps: list[PreprocessingStep],
+        steps: list[PreprocessingStep] | None,
         hooks: dict[str, list[Callable[..., None]]] | None = None,
     ):
-        self.steps = steps
+        self.steps = steps or []
+        # Used by preprocessing visualizer
         self.hooks = hooks or {}
 
     def add_hook(self, name: str, func: Callable[..., None]) -> None:
