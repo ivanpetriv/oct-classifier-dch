@@ -7,7 +7,7 @@ dataset:
     CNV: "CNV"
     DRUSEN: "DRUSEN"
     DME: "DME"
-  max_samples_per_class: 300
+  max_samples_per_class: 100
 
 preprocessing:
   - cropper:

@@ -35,6 +35,11 @@ class DataLoader:
                 If a dict, maps physical directory names to logical class names.
             samples_per_class (int | None, optional): How many items per logical class.
         """
+        if samples_per_class is not None and samples_per_class <= 0:
+            raise ValueError(
+                "samples_per_class must be a positive integer or None."
+            )
+    
         self.path = dataset_path
         self.samples_per_class = samples_per_class
 
@@ -47,6 +52,8 @@ class DataLoader:
 
         self.class_mapping = {c: i for i, c in enumerate(self.logical_classes)}
 
+        self.rng = np.random.default_rng(random_state)
+        
         # Index the dataset
         (
             self.image_paths,
@@ -81,9 +88,10 @@ class DataLoader:
         # Scan directories and group by logical class and patient
         for dir_name, logical_class in self.dir_to_logical.items():
             class_dir = self.path / dir_name
-            if not class_dir.exists():
-                print(f"Warning: Disease directory '{class_dir}' does not exist.")
-                continue
+            if not class_dir.is_dir():
+                raise FileNotFoundError(
+                    f"Class directory does not exist: {class_dir}"
+                )
 
             for image_path in sorted(class_dir.iterdir()):
                 if image_path.suffix.lower() not in self.allowed_image_extensions:
@@ -98,11 +106,12 @@ class DataLoader:
         for logical_class in self.logical_classes:
             label_idx = self.class_mapping[logical_class]
             patient_to_images = logical_to_patients[logical_class]
-            active_patients = list(patient_to_images.keys())
+            active_patients = sorted(list(patient_to_images.keys()))
+            self.rng.shuffle(active_patients)
 
             valid_samples = 0
             while active_patients:
-                if self.samples_per_class and valid_samples >= self.samples_per_class:
+                if self.samples_per_class is not None and valid_samples >= self.samples_per_class:
                     break
 
                 for patient_id in list(active_patients):
@@ -165,7 +174,7 @@ class DataLoader:
             )
             current_displayed_class = ""
 
-            for image_path, label_idx, class_name in zip(paths, labels, classes):
+            for image_path, label_idx, class_name in zip(paths, labels, classes, strict=True):
                 if class_name != current_displayed_class:
                     progress.update(task, current_class=f"({class_name})")
                     current_displayed_class = class_name

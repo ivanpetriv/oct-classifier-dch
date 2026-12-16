@@ -33,6 +33,10 @@ from tuning.early_stopping_callback import EarlyStoppingCallback
 from tuning.objective import OptunaTuner
 from tuning.utils import create_study
 from visualization.dch_feature_extraction import FeatureExtractorVisualizer
+from evaluation import calculate_bootstrap_cis
+from visualization import show_confusion_matrix
+from dataset import generate_preprocessed_dataset, filter_augmented_images
+from visualization import PreprocessingStepsVisualizer
 
 
 def run_training(
@@ -105,7 +109,7 @@ def run_kfold(
     runner = CrossValidation(pipeline, dataset, config.random_state)
 
     f1_score = runner.run(n_splits, n_folds_to_use)
-    print(f"Average F1-score: {f1_score}")
+    print(f"Average F1-score across {n_folds_to_use or n_splits} folds: {f1_score}")
 
 
 def run_inference(config: OctConfig, image_path: Path, model_path: Path):
@@ -120,7 +124,8 @@ def run_inference(config: OctConfig, image_path: Path, model_path: Path):
         preprocessing = PreprocessingPipeline(
             create_preprocessors_from_config(config.preprocessing)
         )
-        image = preprocessing.execute(image)
+    else:
+        preprocessing = None
 
     model = joblib.load(model_path)
 
@@ -130,10 +135,10 @@ def run_inference(config: OctConfig, image_path: Path, model_path: Path):
         preprocessing=preprocessing,
     )
 
-    print(inferrer.infer(image))
+    print(f"The class of the image: {inferrer.infer(image)}")
 
 
-def run_test(config: OctConfig, test_dataset_path: Path, model_path: Path):
+def run_test(config: OctConfig, test_dataset_path: Path, model_path: Path, confusion_matrix_image: Path | None):
     """
     Runs a test to measure final results.
     """
@@ -167,9 +172,25 @@ def run_test(config: OctConfig, test_dataset_path: Path, model_path: Path):
 
     print("\n==================== TEST SET RESULTS ====================")
     print(classification_report(y_test, test_preds, zero_division=0))
+    print("Confidence intervals are being generated. Please wait.")
+    
+    confidence_intervals = calculate_bootstrap_cis(
+        y_true=y_test,
+        y_pred=test_preds,
+        groups=test_dataset.patient_ids,
+        n_bootstraps=1000,
+        ci_level=0.95,
+        random_state=config.random_state,
+    )
 
-    # TODO: Add cis
-    # TODO: add visualization
+    print("\n==================== CONFIDENCE INTERVALS ====================")
+
+    for metric, (lower, upper) in confidence_intervals.items():
+        print(f"{metric}: [{lower:.4f}, {upper:.4f}]")
+
+    classes = list(config.dataset.classes.keys())
+
+    show_confusion_matrix(y_test, test_preds, classes, output_path=confusion_matrix_image)
 
 
 def run_study(
@@ -225,16 +246,41 @@ def run_study(
     return study
 
 
-def run_dataset_preprocessing(config: OctConfig, dataset_path: Path, preprocessed_save_path: Path):
-    """
-    Runs image preprocessing on the dataset and saves the preprocessed images on disc.
-    """
 
+def run_dataset_preprocessing(
+    config: OctConfig,
+    dataset_path: Path,
+    preprocessed_save_path: Path,
+) -> None:
+    """
+    Curates and preprocesses the dataset without modifying the source.
+    """
+    curated_dataset_path = (
+        dataset_path.parent / f"{dataset_path.name}_curated_2"
+    )
 
-def run_dataset_pruning(config: OctConfig):
-    """
-    Deletes images from the dataset that don't correspond to the criteria.
-    """
+    filter_augmented_images(
+        source_dir=dataset_path,
+        target_dir=curated_dataset_path,
+        min_threshold=230,
+        max_area_ratio=0.20,
+    )
+
+    if config.preprocessing is not None:
+        preprocessing = PreprocessingPipeline(
+            create_preprocessors_from_config(config.preprocessing)
+        )
+    else:
+        print("No preprocessing specified.")
+        return
+
+    generate_preprocessed_dataset(
+        raw_dataset_path=curated_dataset_path,
+        target_dataset_path=preprocessed_save_path,
+        preprocessor=preprocessing,
+        allowed_classes=config.dataset.classes,
+        max_images_per_class=config.dataset.max_samples_per_class,
+    )
 
 
 def run_feature_extracting_visualization(
@@ -255,21 +301,36 @@ def run_feature_extracting_visualization(
 
 
 def run_preprocessing_visualization(
-    config: OctConfig, image_path: Path, save_vis_path: Path
-):
+    config: OctConfig,
+    image_path: Path,
+    save_vis_path: Path,
+) -> None:
     """
     Visualizes the effect of each preprocessing step on an image.
     """
     if not config.preprocessing:
-        raise ValueError("No feature extractors configured in run.yaml")
+        raise ValueError(
+            "No preprocessing steps configured in the configuration."
+        )
 
-    preprocessing = create_preprocessors_from_config(config.preprocessing)
+    if not image_path.is_file():
+        raise FileNotFoundError(
+            f"Image does not exist: {image_path}"
+        )
 
-    with Image.open(image_path) as file_object:
-        img_arr = np.array(file_object.convert("L"))
-        # visualizer = FeatureExtractorVisualizer(extractors)
-        # visualizer.visualize(img_arr, save_vis_path)
+    pipeline = PreprocessingPipeline(
+        create_preprocessors_from_config(config.preprocessing)
+    )
 
+    visualizer = PreprocessingStepsVisualizer(pipeline)
+
+    image = visualizer.load_image(image_path)
+
+    visualizer.visualize(
+        image=image,
+        save_path=save_vis_path,
+        show=False,
+    )
 
 
 def run_config_schema_generation(output_file: Path):
@@ -281,5 +342,3 @@ def run_config_schema_generation(output_file: Path):
 
     with open(output_file, "w") as fp:
         json.dump(schema, fp, indent=4, default=str)
-
-    print(f"Schema successfully generated at {output_file}")

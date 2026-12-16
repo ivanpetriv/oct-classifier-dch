@@ -147,6 +147,12 @@ def get_parser() -> argparse.ArgumentParser:
         required=default_model_path is None,
         help="Path to the saved model file (default: MODEL_SAVE_FOLDER/model.joblib).",
     )
+    test_parser.add_argument(
+        "--output-image",
+        type=Path,
+        required=False,
+        help="Path where to save the confusion matrix image.",
+    )
 
     # tune: Hyperparameter tuning
     tune_parser = subparsers.add_parser(

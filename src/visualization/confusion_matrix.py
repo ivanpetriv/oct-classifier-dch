@@ -1,4 +1,5 @@
 from typing import cast
+from pathlib import Path
 
 import numpy as np
 import seaborn as sns
@@ -6,7 +7,12 @@ from matplotlib import pyplot as plt
 from sklearn.metrics import classification_report, confusion_matrix  # type: ignore
 
 
-def show_confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray, classes: list[str]):
+def show_confusion_matrix(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    classes: list[str],
+    output_path: Path | None = None,
+):
     """
     Generates a comprehensive visual classification report window containing
     a Confusion Matrix and a per-class F1-Score bar chart.
@@ -52,21 +58,12 @@ def show_confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray, classes: list[
     axes[1].set_ylabel("F1-Score", fontsize=12)
     axes[1].grid(axis="y", linestyle="--", alpha=0.5)
 
-    accuracy = report["accuracy"]
-    fig.text(
-        0.5,
-        0.02,
-        f"Overall Model Accuracy: {accuracy * 100:.2f}%",
-        ha="center",
-        fontsize=12,
-        fontweight="bold",
-        bbox={
-            "facecolor": "white",
-            "alpha": 0.8,
-            "edgecolor": "gray",
-            "boxstyle": "round,pad=0.5",
-        },
-    )
-
     plt.tight_layout(rect=(0.0, 0.05, 1.0, 0.95))
+
+    if output_path is not None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(output_path, dpi=300, bbox_inches="tight")
+        print(f"Confusion matrix saved to: {output_path}")
+        
     plt.show()
+    plt.close(fig)

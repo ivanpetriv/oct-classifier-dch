@@ -50,9 +50,8 @@ def main():
                         "Error: Model save path required (--save-model or MODEL_SAVE_FOLDER in .env)"
                     )
                     sys.exit(1)
-                # Pass args.save_run_data as well if run_training expects it
                 run_training(config, args.train_data, args.save_model)
-                print(f"\n✓ Model training complete. Saved to: {args.save_model}")
+                print(f"\nModel training  has been completed. Saved to: {args.save_model}")
 
             case "train-kfold":
                 if not args.train_data:
@@ -66,7 +65,7 @@ def main():
                     args.n_splits,
                     args.n_folds_to_use,
                 )
-                print("\n✓ K-Fold cross-validation complete")
+                print("\nK-Fold cross-validation has been completed")
 
             case "inference":
                 if not args.image.exists():
@@ -86,8 +85,8 @@ def main():
                 if not args.model.exists():
                     print(f"Error: Model file not found: {args.model}")
                     sys.exit(1)
-                run_test(config, args.test_data, args.model)
-                print("\n✓ Model evaluation complete")
+                run_test(config, args.test_data, args.model, args.output_image)
+                print("\nModel evaluation has been completed")
 
             case "tune":
                 if not args.dataset:
@@ -118,9 +117,8 @@ def main():
                 if not args.data.exists():
                     print(f"Error: Raw dataset path not found: {args.data}")
                     sys.exit(1)
-                # Ensure run_dataset_preprocessing accepts (config, input_path, output_path)
                 run_dataset_preprocessing(config, args.data, args.output)
-                print(f"\n✓ Dataset preprocessing complete. Saved to: {args.output}")
+                print(f"\nPregenerating the dataset has been completed. Saved to: {args.output}")
 
             case "visualize-features":
                 if not args.image.exists():
@@ -130,9 +128,9 @@ def main():
                     config, args.image, args.output_image
                 )
                 if args.output_image:
-                    print(f"\n✓ Feature visualization saved to: {args.output_image}")
+                    print(f"\nFeature visualization saved to: {args.output_image}")
                 else:
-                    print("\n✓ Feature visualization displayed")
+                    print("\nFeature visualization displayed")
 
             case "visualize-preprocessing":
                 if not args.image.exists():
@@ -141,10 +139,10 @@ def main():
                 run_preprocessing_visualization(config, args.image, args.output_image)
                 if args.output_image:
                     print(
-                        f"\n✓ Preprocessing visualization saved to: {args.output_image}"
+                        f"\nPreprocessing visualization saved to: {args.output_image}"
                     )
                 else:
-                    print("\n✓ Preprocessing visualization displayed")
+                    print("\nPreprocessing visualization displayed")
 
             case _:
                 parser.print_help()
@@ -157,3 +155,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    print("\n-------------------------------\n")
